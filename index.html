@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FADEL DIGITAL ELECTRONICS — Vitrine</title>
+
+  <!-- ====== Styles (inline pour fichier unique) ====== -->
+  <style>
+    /* RESET + BASE */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color:#222; background:#f7f9f8; -webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    img{display:block;max-width:100%;height:auto}
+
+    /* HEADER */
+    header{
+      position:sticky;top:0;z-index:1200;
+      display:flex;align-items:center;justify-content:space-between;
+      gap:20px;padding:14px 28px;background:#fff;
+      box-shadow:0 6px 24px rgba(12,18,15,0.04);
+    }
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo img{height:48px;width:auto}
+    .brand{font-weight:800;color:#0e6b5e}
+    nav.desktop{display:flex;gap:18px;align-items:center}
+    nav.desktop a{font-weight:600;color:#1f2b2a;padding:8px 10px;border-radius:8px;transition:all .18s}
+    nav.desktop a:hover{color:#009985;background:rgba(0,153,133,0.06)}
+    .burger{display:none;width:42px;height:42px;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
+    .burger span{display:block;width:22px;height:2px;background:#1f2b2a;border-radius:2px;position:relative}
+    .burger span::after,.burger span::before{content:"";position:absolute;left:0;width:22px;height:2px;background:#1f2b2a;border-radius:2px}
+    .burger span::before{top:-7px} .burger span::after{top:7px}
+
+    /* HERO (fade slides) */
+    .hero{position:relative;height:620px;overflow:hidden;background:#000}
+    .hero-slides{position:absolute;inset:0}
+    .hero-slide{
+      position:absolute;inset:0;background-size:contain;background-repeat:no-repeat;background-position:center;
+      opacity:0;transform:scale(1.04);transition:opacity 1.2s ease, transform 6s ease;
+      will-change:opacity, transform;
+    }
+    .hero-slide.active{opacity:1;transform:scale(1)}
+    /* subtle overlay */
+    .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.65));pointer-events:none;z-index:2}
+
+    /* hero content (text) */
+    .hero-content{
+      position:absolute;left:6%;top:36%;z-index:6;color:#fff;max-width:720px;
+      transform:translateY(18px);opacity:0;transition:all .7s cubic-bezier(.2,.9,.2,1)
+    }
+    .hero-content.show{transform:none;opacity:1}
+    .hero-content h1{font-size:46px;line-height:1.02;margin-bottom:10px;text-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .hero-content p{font-size:18px;margin-bottom:18px;opacity:.95}
+    .btn-primary{display:inline-block;background:#00a08a;color:#fff;padding:12px 26px;border-radius:10px;font-weight:800;box-shadow:0 10px 30px rgba(0,160,138,0.12)}
+    .btn-primary:hover{transform:translateY(-2px)}
+
+    /* arrows + dots */
+    .hero-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:30;background:rgba(0,0,0,0.35);color:#fff;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer}
+    .hero-prev{left:16px} .hero-next{right:16px}
+    .hero-arrow:hover{background:rgba(0,0,0,0.6)}
+    .hero-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:10px;z-index:30}
+    .hero-dots button{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.5);border:none;cursor:pointer}
+    .hero-dots button.active{background:#00a08a}
+
+    /* PACKS promo slider (horizontal auto-scroll) */
+    .packs-section{padding:48px 28px;background:#fff}
+    .packs-section h2{text-align:center;color:#0e6b5e;margin-bottom:20px;font-size:26px}
+    .packs-slider{display:flex;gap:18px;overflow:hidden;padding:12px 8px;align-items:center;scroll-behavior:smooth}
+    .packs-slider .pack{flex:0 0 220px;border-radius:12px;background:#f3f6f5;padding:6px;box-shadow:0 8px 24px rgba(10,10,10,0.04);transition:transform .25s}
+    .packs-slider .pack img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+    .packs-slider .pack:hover{transform:translateY(-6px)}
+    .packs-controls{display:flex;justify-content:center;gap:8px;margin-top:12px}
+    .packs-controls button{border:none;padding:8px 12px;border-radius:8px;background:#effaf7;color:#007f6f;cursor:pointer}
+    .packs-controls button:hover{background:#00a08a;color:#fff}
+
+    /* GRID / CARDS / SERVICES */
+    section{padding:72px 22px}
+    .alt-bg{background:#f3f6f5}
+    h2.section-title{text-align:center;color:#007f6f;margin-bottom:22px;font-size:28px}
+    .grid{display:flex;flex-wrap:wrap;gap:22px;justify-content:center}
+    .card{flex:1 1 260px;max-width:320px;background:#fff;border-radius:12px;padding:16px;box-shadow:0 12px 30px rgba(10,10,10,0.04);transition:transform .25s,box-shadow .25s}
+    .card img{height:180px;width:100%;object-fit:cover;border-radius:8px;margin-bottom:12px}
+    .card h3{color:#0e6b5e;margin-bottom:8px}
+    .card p{color:#333;line-height:1.45}
+    .card:hover{transform:translateY(-8px);box-shadow:0 22px 50px rgba(10,10,10,0.06)}
+
+    .services-grid{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+
+    /* CATALOGUE FILTER UI */
+    .filters{display:flex;justify-content:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+    .filters button{background:#eaf6f2;border:none;padding:10px 14px;border-radius:10px;color:#007f6f;font-weight:700;cursor:pointer}
+    .filters button.active{background:#007f6f;color:#fff;transform:translateY(-4px)}
+
+    /* TESTIMONIALS (fade carousel) */
+    .testimonials{display:flex;justify-content:center;align-items:center;gap:12px}
+    .testimonial-card{flex:0 0 560px;background:#fff;border-radius:12px;padding:22px;box-shadow:0 12px 36px rgba(10,10,10,0.04);border-left:4px solid #00a08a}
+    .testimonial-card p{font-style:italic;color:#222;margin-bottom:10px}
+    .testimonial-card span{font-weight:700;color:#0b5f50}
+
+    /* CONTACT / FOOTER */
+    .contact p{text-align:center;color:#0a2220;margin-bottom:8px}
+    footer.footer{text-align:center;background:#007f6f;color:#fff;padding:22px}
+
+    /* WHATSAPP FLOAT */
+    .whatsapp-btn{position:fixed;right:18px;bottom:18px;background:#25D366;color:#fff;padding:10px 12px;border-radius:999px;display:flex;gap:10px;align-items:center;z-index:1400;box-shadow:0 14px 36px rgba(37,211,102,0.12);font-weight:800}
+    .whatsapp-btn img{width:28px;height:28px;border-radius:6px}
+    .pulse{position:absolute;width:56px;height:56px;border-radius:999px;background:rgba(37,211,102,0.18);left:50%;top:50%;transform:translate(-50%,-50%);animation:pulse 2000ms infinite;z-index:-1}
+    @keyframes pulse{0%{transform:translate(-50%,-50%) scale(.95);opacity:.9}70%{transform:translate(-50%,-50%) scale(1.5);opacity:0}100%{transform:translate(-50%,-50%) scale(.95);opacity:0}}
+
+    /* mobile */
+    @media(max-width:900px){
+      .hero{height:520px}
+      .hero-content h1{font-size:34px}
+      nav.desktop{display:none}
+      .burger{display:flex}
+    }
+    @media(max-width:520px){
+      .hero{height:420px}
+      .hero-content{left:6%;top:28%}
+      .packs-slider .pack{flex:0 0 160px}
+      .testimonial-card{flex:1 1 100%;max-width:100%}
+      .card img{height:140px}
+    }
+
+    /* reveal base for intersection observer */
+    .reveal{opacity:0;transform:translateY(12px);transition:all .6s cubic-bezier(.2,.9,.2,1)}
+    .reveal.visible{opacity:1;transform:none}
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <img src="logo.jpg" alt="FADEL logo">
+      <div class="brand">FADEL DIGITAL ELECTRONICS</div>
+    </div>
+
+    <nav class="desktop">
+      <a href="#accueil">Accueil</a>
+      <a href="#produits">Produits</a>
+      <a href="#catalogue">Catalogue</a>
+      <a href="#services">Services</a>
+      <a href="#temoignages">Témoignages</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <button class="burger" id="burger" aria-label="Ouvrir le menu"><span></span></button>
+  </header>
+
+  <!-- HERO (fade slides) -->
+  <section id="accueil" class="hero" aria-roledescription="carousel">
+    <div class="hero-slides">
+      <!-- background-size: contain used in CSS so promotional images appear well -->
+     <div class="hero-slide" style="background-image:url('cuis_americain.jpg');" role="img" aria-label="Pack Maison"></div>
+      <div class="hero-slide active" style="background-image:url('pack_premium.png');" role="img" aria-label="Pack Premium"></div>
+      <div class="hero-slide" style="background-image:url('pack_promo.png');" role="img" aria-label="Pack Cadeau Noël"></div>
+      <div class="hero-slide" style="background-image:url('pack_cuisine.png');" role="img" aria-label="Pack Cuisine Eco"></div>
+      <div class="hero-slide" style="background-image:url('pack_maison.png');" role="img" aria-label="Pack Maison"></div>
+            <div class="hero-slide" style="background-image:url('side2.jpg');" role="img" aria-label="Pack Maison"></div>
+
+
+    </div>
+
+    <div class="hero-content" role="region" aria-label="Intro">
+      <h1>FADEL DIGITAL ELECTRONICS</h1>
+      <p>Votre fournisseur premium en électroménagers et solutions digitales — promos, SAV et livraison rapide au Sénégal.</p>
+      <a class="btn-primary" href="#catalogue">Explorer le catalogue</a>
+    </div>
+
+    <button class="hero-arrow hero-prev" aria-label="Précédent">❮</button>
+    <button class="hero-arrow hero-next" aria-label="Suivant">❯</button>
+
+    <div class="hero-dots" aria-hidden="false" role="tablist"></div>
+  </section>
+
+  <!-- PACKS PROMO SLIDER (horizontal) -->
+  <section class="packs-section">
+    <h2>Promotions du moment</h2>
+    <div class="packs-slider" id="packs" aria-label="Promotions">
+      <div class="pack"><img src="pack_promo.png" alt="Pack Cadeau Noël"></div>
+      <div class="pack"><img src="pack_cuisine.png" alt="Pack Cuisine Eco"></div>
+      <div class="pack"><img src="pack_maison.png" alt="Pack Maison"></div>
+      <div class="pack"><img src="pack_premium.png" alt="Pack Premium"></div>
+      <div class="pack"><img src="promo_fin.png" alt="Promo fin d'année"></div>
+    </div>
+    <div class="packs-controls" aria-hidden="true">
+      <button id="packs-prev">←</button>
+      <button id="packs-next">→</button>
+    </div>
+  </section>
+
+  <!-- PRODUITS PHARES -->
+  <section id="produits" class="section">
+    <h2 class="section-title">Produits phares</h2>
+    <div class="grid">
+      <article class="card reveal"><img src="side.jpg" alt="Réfrigérateur"><h3>Réfrigérateur</h3><p>Modèles économiques et double-portes — garantie 2 ans.</p></article>
+      <article class="card reveal"><img src="tv.jpg" alt="Téléviseur"><h3>Téléviseur</h3><p>Smart TV 4K, formats 32" à 100".</p></article>
+      <article class="card reveal"><img src="machine.jpg" alt="Machine à laver"><h3>Machine à laver</h3><p>Lavage rapide et économies d'eau.</p></article>
+    </div>
+  </section>
+
+  <!-- CATALOGUE -->
+  <section id="catalogue" class="section alt-bg">
+    <h2 class="section-title">Catalogue</h2>
+    <div class="filters" role="tablist" aria-label="Filtres de catalogue">
+      <button class="active" data-filter="all">Tous</button>
+      <button data-filter="salon">Salon</button>
+      <button data-filter="cuisine">Cuisine</button>
+      <button data-filter="entretien">Entretien</button>
+    </div>
+
+    <div id="catalogue-grid" class="grid catalogue-grid">
+      <article class="card produit reveal" data-category="salon"><img src="tv.jpg" alt="TV 55"><h3>TV 55"</h3><p>À partir de 210.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="cuisine"><img src="frigo.jpg" alt="Frigo"><h3>Frigo</h3><p>À partir de 250.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="cuisine"><img src="cuis.jpg" alt="Gazinière"><h3>Gazinière</h3><p>À partir de 85.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="entretien"><img src="machine.jpg" alt="Machine à laver"><h3>Machine à laver</h3><p>À partir de 280.000 FCFA</p></article>
+    <article class="card produit reveal" data-category="salon"><img src="table.jpg" alt="TV 55"><h3>Table TV"</h3><p>À partir de 210.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="cuisine"><img src="micro.jpg" alt="Frigo"><h3>micro onde</h3><p>À partir de 39.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="cuisine"><img src="fontaine.jpg" alt="Gazinière"><h3>Fontaine</h3><p>À partir de 65.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="entretien"><img src="clim.jpg" alt="Machine à laver"><h3>CLIMATISEUR</h3><p>À partir de 125.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="cuisine"><img src="four.webp" alt="Frigo"><h3>Four Encastrable</h3><p>À partir de 175.000 FCFA</p></article>
+      <article class="card produit reveal" data-category="cuisine"><img src="hotte.avif" alt="Gazinière"><h3>Hotte de cuisine</h3><p>À partir de 125.000 FCFA</p></article>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services" class="section">
+    <h2 class="section-title">Nos services</h2>
+    <div class="services-grid">
+      <div class="card reveal"><h3>🚚 Livraison express</h3><p>Livré à Dakar en 24h (conditions appliquées).</p></div>
+      <div class="card reveal"><h3>✅ Garantie & SAV</h3><p>Assistance complète et pièces d'origine.</p></div>
+      <div class="card reveal"><h3>🔧 Installation</h3><p>Installation et mise en service (optionnelle).</p></div>
+    </div>
+  </section>
+
+  <!-- TEMOIGNAGES -->
+  <section id="temoignages" class="section">
+    <h2 class="section-title">Témoignages</h2>
+    <div class="testimonials" aria-live="polite">
+      <div class="testimonial-card reveal"><p>"Livraison rapide et pro — très satisfaite !"</p><span>Awa D.</span></div>
+      <div class="testimonial-card reveal"><p>"Qualité au rendez-vous et SAV réactif."</p><span>Mamadou S.</span></div>
+      <div class="testimonial-card reveal"><p>"Prix compétitifs et personnel agréable."</p><span>Fatou K.</span></div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section contact">
+    <h2 class="section-title">Contactez-nous</h2>
+    <p><strong>📞 Téléphone :</strong> +221 77 299 05 00</p>
+    <p><strong>📧 Email :</strong> falloudiadie@gmail.com</p>
+    
+  </section>
+  
+
+  <footer class="footer">
+    <div>FADEL DIGITAL — Tous droits réservés © <span id="year"></span></div>
+  </footer>
+
+  <!-- WHATSAPP FLOAT -->
+  <a class="whatsapp-btn" href="https://wa.me/221772990500" target="_blank" rel="noopener" aria-label="Contacter sur WhatsApp">
+    <img src="logow.avif" alt="WhatsApp" />
+    <span>WhatsApp</span>
+    <span class="pulse" aria-hidden="true"></span>
+  </a>
+  
+   
+
+  <!-- ====== Scripts (inline) ====== -->
+  <script>
+    /* ===== helper: select ===== */
+    const $ = (s, ctx=document) => ctx.querySelector(s);
+    const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+
+    /* ===== HERO slider (fade) with arrows & dots, auto, pause on hover ===== */
+    (function heroSlider(){
+      const slides = $$('.hero-slide');
+      const prevBtn = $('.hero-prev');
+      const nextBtn = $('.hero-next');
+      const dotsContainer = $('.hero-dots');
+      const heroContent = $('.hero-content');
+      let current = 0;
+      let timer = null;
+      const interval = 4500;
+
+      // create dots
+      slides.forEach((_, i) => {
+        const btn = document.createElement('button');
+        btn.setAttribute('aria-label', 'Afficher la diapositive ' + (i+1));
+        if(i===0) btn.classList.add('active');
+        dotsContainer.appendChild(btn);
+        btn.addEventListener('click', ()=> {
+          goTo(i);
+        });
+      });
+      const dots = $$('.hero-dots button');
+
+      function show(i){
+        slides.forEach((s, idx)=> s.classList.toggle('active', idx===i));
+        dots.forEach((d, idx)=> d.classList.toggle('active', idx===i));
+        // animate hero text
+        heroContent.classList.remove('show');
+        setTimeout(()=> heroContent.classList.add('show'), 220);
+      }
+
+      function goTo(i){
+        current = (i + slides.length) % slides.length;
+        show(current);
+        restart();
+      }
+
+      function next(){
+        current = (current + 1) % slides.length;
+        show(current);
+      }
+      function prev(){
+        current = (current - 1 + slides.length) % slides.length;
+        show(current);
+      }
+      function start(){
+        timer = setInterval(next, interval);
+      }
+      function stop(){
+        if(timer) { clearInterval(timer); timer = null; }
+      }
+      function restart(){ stop(); start(); }
+
+      // attach events
+      if(nextBtn) nextBtn.addEventListener('click', ()=>{ next(); restart(); });
+      if(prevBtn) prevBtn.addEventListener('click', ()=>{ prev(); restart(); });
+      // pause on hover
+      const hero = $('.hero');
+      hero.addEventListener('mouseenter', stop);
+      hero.addEventListener('mouseleave', start);
+
+      // init
+      show(0);
+      start();
+    })();
+
+    /* ===== PACKS promo slider (auto scroll horizontally + manual controls) ===== */
+    (function packsSlider(){
+      const container = $('.packs-slider');
+      const packs = $$('.packs-slider .pack');
+      const prev = $('#packs-prev');
+      const next = $('#packs-next');
+      if(!container) return;
+
+      // auto scroll by translating scrollLeft
+      let speed = 1; // px per tick
+      let autoScroll = null;
+      function startAuto(){
+        stopAuto();
+        autoScroll = setInterval(()=>{
+          container.scrollLeft += speed;
+          // loop: if reached end, jump to start smoothly
+          if(container.scrollLeft + container.clientWidth >= container.scrollWidth - 1){
+            // small smooth reset
+            container.scrollTo({left:0, behavior:'smooth'});
+          }
+        }, 16);
+      }
+      function stopAuto(){ if(autoScroll){ clearInterval(autoScroll); autoScroll = null; } }
+
+      // manual controls
+      if(prev) prev.addEventListener('click', ()=> container.scrollBy({left:-260, behavior:'smooth'}));
+      if(next) next.addEventListener('click', ()=> container.scrollBy({left:260, behavior:'smooth'}));
+
+      // pause on hover or touch
+      container.addEventListener('mouseenter', stopAuto);
+      container.addEventListener('mouseleave', startAuto);
+      container.addEventListener('touchstart', stopAuto, {passive:true});
+      container.addEventListener('touchend', startAuto, {passive:true});
+
+      startAuto();
+    })();
+
+    /* ===== Catalogue filter buttons ===== */
+    (function catalogueFilter(){
+      const btns = $$('.filters button');
+      const products = $$('.produit');
+      btns.forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          btns.forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          const cat = btn.dataset.filter;
+          products.forEach(p=>{
+            if(!cat || cat==='all') p.style.display = '';
+            else p.style.display = p.dataset.category === cat ? '' : 'none';
+          });
+        });
+      });
+    })();
+
+    /* ===== Testimonials simple fade carousel ===== */
+    (function testimonialsCarousel(){
+      const cards = $$('.testimonials .testimonial-card');
+      if(!cards.length) return;
+      let t = 0;
+      function show(i){
+        cards.forEach((c, idx)=>{
+          c.style.display = idx===i ? 'block' : 'none';
+        });
+      }
+      show(0);
+      setInterval(()=>{ t = (t+1) % cards.length; show(t); }, 4500);
+    })();
+
+    /* ===== Burger menu (mobile) ===== */
+    (function burgerMenu(){
+      const burger = $('#burger');
+      if(!burger) return;
+      let open = false;
+      // create mobile nav overlay
+      const mobileNav = document.createElement('nav');
+      mobileNav.className = 'mobile-nav';
+      mobileNav.innerHTML = `
+        <div style="padding:18px 22px;display:flex;justify-content:space-between;align-items:center;background:#fff;box-shadow:0 6px 22px rgba(0,0,0,0.06)">
+          <div style="font-weight:800;color:#0e6b5e">FADEL DIGITAL</div>
+          <button id="mob-close" style="background:none;border:none;font-size:22px;cursor:pointer">✕</button>
+        </div>
+        <div style="padding:18px;display:flex;flex-direction:column;gap:12px;background:#fff">
+          <a href="#accueil">Accueil</a>
+          <a href="#produits">Produits</a>
+          <a href="#catalogue">Catalogue</a>
+          <a href="#services">Services</a>
+          <a href="#temoignages">Témoignages</a>
+          <a href="#contact">Contact</a>
+        </div>
+      `;
+      Object.assign(mobileNav.style,{position:'fixed',inset:'0 0 0 0',zIndex:1400,display:'none',flexDirection:'column',background:'rgba(0,0,0,0.3)'});
+      document.body.appendChild(mobileNav);
+      burger.addEventListener('click', ()=> {
+        mobileNav.style.display = 'flex';
+        open = true;
+      });
+      mobileNav.querySelector('#mob-close').addEventListener('click', ()=> mobileNav.style.display='none');
+      mobileNav.addEventListener('click', (e)=> { if(e.target === mobileNav) mobileNav.style.display='none' });
+    })();
+
+    /* ===== Reveal on scroll for .reveal elements (IntersectionObserver) ===== */
+    (function revealOnScroll(){
+      const items = $$('.reveal');
+      const obs = new IntersectionObserver((entries, observer)=>{
+        entries.forEach(en=>{
+          if(en.isIntersecting){
+            en.target.classList.add('visible');
+            observer.unobserve(en.target);
+          }
+        });
+      }, {threshold: 0.12});
+      items.forEach(it => obs.observe(it));
+    })();
+
+    /* ===== Footer year ===== */
+    (function setYear(){ $('#year') && ($('#year').textContent = new Date().getFullYear()); })();
+
+    /* ===== small accessibility: enable focus outlines for keyboard users ===== */
+    (function focusOutline(){
+      function handleFirstTab(e){
+        if(e.key === 'Tab'){ document.body.classList.add('show-focus-outlines'); window.removeEventListener('keydown', handleFirstTab); }
+      }
+      window.addEventListener('keydown', handleFirstTab);
+    })();
+  </script>
+</body>
+</html>
